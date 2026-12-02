@@ -4,7 +4,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from .models import Base, Farm, Field, Sensor, SensorReading, IrrigationZone, Alert, AIInsight, FarmSetting
 
-DATABASE_URL = "sqlite:///./smart_farming.db"
+if os.environ.get("VERCEL"):
+    DATABASE_URL = "sqlite:////tmp/smart_farming.db"
+else:
+    DATABASE_URL = "sqlite:///./smart_farming.db"
 
 engine = create_engine(
     DATABASE_URL, connect_args={"check_same_thread": False}
