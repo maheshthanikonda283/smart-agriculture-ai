@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e3a2f"/>
+      <stop offset="100%" stop-color="#0b2416"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.8" cy="0.2" r="0.35">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#1e3a2f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="berry" cx="0.35" cy="0.35" r="0.65">
+      <stop offset="0%" stop-color="#9333ea"/>
+      <stop offset="65%" stop-color="#581c87"/>
+      <stop offset="100%" stop-color="#3b0764"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <rect width="800" height="500" fill="url(#sun)"/>
+  <!-- Vineyard hills -->
+  <path d="M0 360 Q220 310 450 350 T800 320 L800 500 L0 500 Z" fill="#143e28" opacity="0.7"/>
+  <!-- Vine branch -->
+  <path d="M120 120 Q380 80 680 140" stroke="#78350f" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <!-- Leaves -->
+  <path d="M260 120 C210 60 150 90 190 150 C220 180 260 160 260 120 Z" fill="#15803d"/>
+  <path d="M520 120 C560 55 630 85 590 145 C560 180 520 155 520 120 Z" fill="#16a34a"/>
+  <path d="M400 105 C380 40 460 40 440 110 Z" fill="#22c55e" opacity="0.85"/>
+  <!-- Grape Cluster -->
+  <g transform="translate(320, 145)">
+    <circle cx="40" cy="30" r="28" fill="url(#berry)"/>
+    <circle cx="85" cy="28" r="28" fill="url(#berry)"/>
+    <circle cx="130" cy="34" r="27" fill="url(#berry)"/>
+    <circle cx="22" cy="72" r="27" fill="url(#berry)"/>
+    <circle cx="66" cy="72" r="29" fill="url(#berry)"/>
+    <circle cx="112" cy="74" r="28" fill="url(#berry)"/>
+    <circle cx="148" cy="74" r="24" fill="url(#berry)"/>
+    <circle cx="46" cy="116" r="27" fill="url(#berry)"/>
+    <circle cx="92" cy="118" r="28" fill="url(#berry)"/>
+    <circle cx="132" cy="116" r="25" fill="url(#berry)"/>
+    <circle cx="68" cy="158" r="26" fill="url(#berry)"/>
+    <circle cx="110" cy="160" r="25" fill="url(#berry)"/>
+    <circle cx="88" cy="198" r="24" fill="url(#berry)"/>
+  </g>
+</svg>

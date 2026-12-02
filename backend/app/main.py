@@ -1,0 +1,780 @@
+import asyncio
+import json
+import urllib.request
+from datetime import datetime, timedelta
+from typing import List, Optional, Dict, Any
+
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session
+
+from .models import Farm, Field, Sensor, SensorReading, IrrigationZone, Alert, AIInsight, FarmSetting
+from .database import init_db, get_db, SessionLocal
+from .simulation import agro_simulator
+from .schemas import (
+    FarmOut, FarmCreate, FieldOut, FieldCreate, FieldUpdate,
+    SensorOut, SensorCreate, SensorReadingOut,
+    IrrigationZoneOut, IrrigationControlReq,
+    AlertOut, AlertActionReq, AIInsightOut,
+    DiseaseDiagnosisReq, DiseaseDiagnosisOut
+)
+
+app = FastAPI(title="Smart Agriculture AI API", version="1.0.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+@app.on_event("startup")
+def on_startup():
+    init_db()
+
+# --- Connection Manager for WebSockets ---
+class ConnectionManager:
+    def __init__(self):
+        self.active_connections: List[WebSocket] = []
+
+    async def connect(self, websocket: WebSocket):
+        await websocket.accept()
+        self.active_connections.append(websocket)
+
+    def disconnect(self, websocket: WebSocket):
+        if websocket in self.active_connections:
+            self.active_connections.remove(websocket)
+
+    async def broadcast(self, message: str):
+        for connection in list(self.active_connections):
+            try:
+                await connection.send_text(message)
+            except Exception:
+                self.disconnect(connection)
+
+manager = ConnectionManager()
+
+# Background task for live simulation broadcast
+async def simulation_broadcast_loop():
+    while True:
+        await asyncio.sleep(3)
+        if manager.active_connections:
+            db = SessionLocal()
+            try:
+                payload = agro_simulator.step(db)
+                await manager.broadcast(json.dumps(payload))
+            except Exception as e:
+                print(f"Simulation loop error: {e}")
+            finally:
+                db.close()
+
+@app.on_event("startup")
+async def start_sim_loop():
+    asyncio.create_task(simulation_broadcast_loop())
+
+@app.websocket("/ws/live")
+async def websocket_endpoint(websocket: WebSocket):
+    await manager.connect(websocket)
+    # Send immediate state on connect
+    db = SessionLocal()
+    try:
+        current_data = agro_simulator.step(db)
+        await websocket.send_text(json.dumps(current_data))
+    finally:
+        db.close()
+
+    try:
+        while True:
+            data = await websocket.receive_text()
+            # Can receive client ping or command
+            if data == "ping":
+                await websocket.send_text(json.dumps({"type": "pong", "time": datetime.utcnow().isoformat()}))
+    except WebSocketDisconnect:
+        manager.disconnect(websocket)
+    except Exception:
+        manager.disconnect(websocket)
+
+# --- REST Endpoints ---
+
+@app.get("/api/dashboard/overview")
+def get_dashboard_overview(db: Session = Depends(get_db)):
+    payload = agro_simulator.step(db)
+    # Add sparkline history
+    sparklines = {
+        "crop_health": [88, 89, 90, 91, 91, 92, 92],
+        "soil_moisture": [46, 45, 44, 43, 42, 43, payload.get("avg_soil_moisture", 43)],
+        "temperature": [24, 25, 27, 28, 29, 28, payload.get("ambient_temp", 28)],
+        "water_usage": [950, 1020, 1100, 1180, 1210, 1240, payload.get("water_usage_today_l", 1240)]
+    }
+    alerts = db.query(Alert).order_by(Alert.timestamp.desc()).limit(5).all()
+    insights = db.query(AIInsight).filter(AIInsight.is_applied == False).order_by(AIInsight.priority).limit(4).all()
+
+    payload["sparklines"] = sparklines
+    payload["recent_alerts"] = [
+        {
+            "id": a.id,
+            "farm_id": a.farm_id,
+            "field_id": a.field_id,
+            "sensor_id": a.sensor_id,
+            "alert_type": a.alert_type,
+            "severity": a.severity,
+            "title": a.title,
+            "description": a.description,
+            "status": a.status,
+            "timestamp": a.timestamp.isoformat()
+        } for a in alerts
+    ]
+    payload["active_insights"] = [
+        {
+            "id": i.id,
+            "farm_id": i.farm_id,
+            "field_id": i.field_id,
+            "title": i.title,
+            "explanation": i.explanation,
+            "priority": i.priority,
+            "category": i.category,
+            "action_label": i.action_label,
+            "action_type": i.action_type,
+            "action_payload": i.action_payload,
+            "is_applied": i.is_applied,
+            "timestamp": i.timestamp.isoformat()
+        } for i in insights
+    ]
+    payload["system_status"] = "All Services Operational"
+    return payload
+
+@app.get("/api/farms", response_model=List[FarmOut])
+def list_farms(db: Session = Depends(get_db)):
+    return db.query(Farm).all()
+
+@app.post("/api/farms", response_model=FarmOut)
+def create_farm(payload: FarmCreate, db: Session = Depends(get_db)):
+    farm = Farm(**payload.dict())
+    db.add(farm)
+    db.commit()
+    db.refresh(farm)
+    return farm
+
+@app.get("/api/fields", response_model=List[FieldOut])
+def list_fields(farm_id: Optional[int] = None, db: Session = Depends(get_db)):
+    query = db.query(Field)
+    if farm_id:
+        query = query.filter(Field.farm_id == farm_id)
+    return query.all()
+
+@app.post("/api/fields", response_model=FieldOut)
+def create_field(payload: FieldCreate, db: Session = Depends(get_db)):
+    field = Field(**payload.dict())
+    db.add(field)
+    db.commit()
+    db.refresh(field)
+    return field
+
+@app.put("/api/fields/{field_id}", response_model=FieldOut)
+def update_field(field_id: int, payload: FieldUpdate, db: Session = Depends(get_db)):
+    field = db.query(Field).filter(Field.id == field_id).first()
+    if not field:
+        raise HTTPException(status_code=404, detail="Field not found")
+    for k, v in payload.dict(exclude_unset=True).items():
+        setattr(field, k, v)
+    db.commit()
+    db.refresh(field)
+    return field
+
+@app.delete("/api/fields/{field_id}")
+def delete_field(field_id: int, db: Session = Depends(get_db)):
+    field = db.query(Field).filter(Field.id == field_id).first()
+    if not field:
+        raise HTTPException(status_code=404, detail="Field not found")
+    db.delete(field)
+    db.commit()
+    return {"message": "Field deleted successfully"}
+
+@app.get("/api/sensors", response_model=List[SensorOut])
+def list_sensors(field_id: Optional[int] = None, sensor_type: Optional[str] = None, db: Session = Depends(get_db)):
+    q = db.query(Sensor)
+    if field_id:
+        q = q.filter(Sensor.field_id == field_id)
+    if sensor_type:
+        q = q.filter(Sensor.sensor_type == sensor_type)
+    return q.all()
+
+@app.post("/api/sensors", response_model=SensorOut)
+def create_sensor(payload: SensorCreate, db: Session = Depends(get_db)):
+    sensor = Sensor(**payload.dict())
+    db.add(sensor)
+    db.commit()
+    db.refresh(sensor)
+    return sensor
+
+@app.get("/api/sensors/{sensor_id}/history", response_model=List[SensorReadingOut])
+def get_sensor_history(sensor_id: int, limit: int = 24, db: Session = Depends(get_db)):
+    return db.query(SensorReading).filter(SensorReading.sensor_id == sensor_id).order_by(SensorReading.timestamp.desc()).limit(limit).all()
+
+@app.get("/api/crops")
+def list_crops(db: Session = Depends(get_db)):
+    fields = db.query(Field).all()
+    crops = []
+    for f in fields:
+        crops.append({
+            "field_id": f.id,
+            "field_name": f.name,
+            "crop_name": f.crop_name,
+            "crop_stage": f.crop_stage,
+            "health_score": f.health_score,
+            "ndvi": f.ndvi,
+            "planting_date": f.planting_date,
+            "harvest_date": f.harvest_date,
+            "estimated_yield_tons": f.estimated_yield_tons,
+            "status": f.status
+        })
+    return crops
+
+@app.get("/api/crop-health")
+def get_crop_health_summary(db: Session = Depends(get_db)):
+    fields = db.query(Field).all()
+    avg_health = round(sum(f.health_score for f in fields) / max(1, len(fields)), 1)
+    avg_ndvi = round(sum(f.ndvi for f in fields) / max(1, len(fields)), 2)
+    return {
+        "overall_health_score": avg_health,
+        "overall_ndvi": avg_ndvi,
+        "healthy_count": sum(1 for f in fields if f.status == "Healthy"),
+        "moderate_stress_count": sum(1 for f in fields if f.status == "Moderate Stress"),
+        "needs_attention_count": sum(1 for f in fields if f.status == "Needs Attention"),
+        "critical_count": sum(1 for f in fields if f.status == "Critical"),
+        "fields": [
+            {
+                "id": f.id,
+                "name": f.name,
+                "crop": f.crop_name,
+                "stage": f.crop_stage,
+                "health_score": f.health_score,
+                "ndvi": f.ndvi,
+                "status": f.status,
+                "soil_moisture": f.soil_moisture,
+                "soil_temp": f.soil_temp,
+                "soil_ph": f.soil_ph,
+                "estimated_yield": f.estimated_yield_tons
+            } for f in fields
+        ]
+    }
+
+@app.post("/api/crop-health/diagnose", response_model=DiseaseDiagnosisOut)
+def diagnose_crop_disease(req: DiseaseDiagnosisReq):
+    # Simulated Agronomic AI Vision Diagnostic Model
+    crop = req.crop_name or "Tomato"
+    diagnoses = {
+        "Tomato": {
+            "disease_name": "Early Blight (Alternaria solani)",
+            "confidence_score": 94.8,
+            "severity": "Moderate",
+            "symptoms_detected": [
+                "Concentric dark rings (target spots) on lower mature leaves",
+                "Leaf chlorosis and yellow margins around lesions",
+                "Stem lesion formation near node junctions"
+            ],
+            "root_cause": "Fungal pathogen aggravated by warm temperatures (24-28°C) and extended leaf wetness.",
+            "treatment_steps": [
+                "Apply organic copper fungicide (e.g. Copper Hydroxide) or Bacillus subtilis bio-fungicide.",
+                "Prune infected bottom leaves 30cm off the soil line to enhance airflow.",
+                "Adjust drip irrigation timing to early morning to minimize foliar condensation."
+            ],
+            "prevention_guidelines": [
+                "Maintain 3-year crop rotation away from Solanaceae family.",
+                "Sterilize pruning shears between rows with 70% isopropyl alcohol."
+            ]
+        },
+        "Bell Pepper": {
+            "disease_name": "Bacterial Leaf Spot (Xanthomonas campestris)",
+            "confidence_score": 91.2,
+            "severity": "Low-Moderate",
+            "symptoms_detected": [
+                "Small, water-soaked lesions expanding into irregular dark spots",
+                "Minor defoliation on upper canopy stems"
+            ],
+            "root_cause": "Bacterial propagation through sprinkler splash and greenhouse humidity > 80%.",
+            "treatment_steps": [
+                "Foliar application of Copper Sulfate combined with Mancozeb.",
+                "Reduce greenhouse relative humidity through forced ventilation louvers.",
+                "Cease overhead misting; ensure moisture stays strictly at root level."
+            ],
+            "prevention_guidelines": [
+                "Utilize certified disease-free pepper seed stocks.",
+                "Avoid working in field rows when foliage is wet."
+            ]
+        },
+        "Wheat": {
+            "disease_name": "Stripe Rust (Puccinia striiformis)",
+            "confidence_score": 96.1,
+            "severity": "High",
+            "symptoms_detected": [
+                "Yellow-orange powdery pustules aligned in linear stripes between leaf veins",
+                "Accelerated desiccation of flag leaves"
+            ],
+            "root_cause": "Wind-borne fungal spores thriving under cool, moist diurnal cycles (10-18°C).",
+            "treatment_steps": [
+                "Apply systemic Triazole-based fungicide (Tebuconazole / Propiconazole).",
+                "Survey adjacent Zone D wheat plots to create 20-meter buffer barrier."
+            ],
+            "prevention_guidelines": [
+                "Plant rust-resistant winter cultivars next cycle.",
+                "Schedule nitrogen top-dressing according to soil test recommendations."
+            ]
+        }
+    }
+
+    result = diagnoses.get(crop, diagnoses["Tomato"])
+    return DiseaseDiagnosisOut(
+        is_demo=True,
+        crop=crop,
+        disease_name=result["disease_name"],
+        confidence_score=result["confidence_score"],
+        severity=result["severity"],
+        symptoms_detected=result["symptoms_detected"],
+        root_cause=result["root_cause"],
+        treatment_steps=result["treatment_steps"],
+        prevention_guidelines=result["prevention_guidelines"]
+    )
+
+@app.get("/api/irrigation/zones", response_model=List[IrrigationZoneOut])
+def list_irrigation_zones(db: Session = Depends(get_db)):
+    return db.query(IrrigationZone).all()
+
+@app.post("/api/irrigation/start")
+def start_irrigation(payload: IrrigationControlReq, db: Session = Depends(get_db)):
+    zone = db.query(IrrigationZone).filter(IrrigationZone.id == payload.zone_id).first()
+    if not zone:
+        raise HTTPException(status_code=404, detail="Irrigation zone not found")
+    zone.status = "Active"
+    zone.pump_active = True
+    if payload.duration_minutes:
+        zone.duration_minutes = payload.duration_minutes
+    zone.elapsed_minutes = 0
+    zone.last_irrigated = f"Today at {datetime.utcnow().strftime('%H:%M')}"
+    db.commit()
+    return {"message": f"Irrigation initiated for {zone.name}", "zone": zone.name, "status": "Active"}
+
+@app.post("/api/irrigation/stop")
+def stop_irrigation(payload: IrrigationControlReq, db: Session = Depends(get_db)):
+    zone = db.query(IrrigationZone).filter(IrrigationZone.id == payload.zone_id).first()
+    if not zone:
+        raise HTTPException(status_code=404, detail="Irrigation zone not found")
+    zone.status = "Idle"
+    zone.pump_active = False
+    zone.elapsed_minutes = 0
+    db.commit()
+    return {"message": f"Irrigation stopped for {zone.name}", "zone": zone.name, "status": "Idle"}
+
+@app.put("/api/irrigation/settings")
+def update_irrigation_settings(payload: IrrigationControlReq, db: Session = Depends(get_db)):
+    zone = db.query(IrrigationZone).filter(IrrigationZone.id == payload.zone_id).first()
+    if not zone:
+        raise HTTPException(status_code=404, detail="Irrigation zone not found")
+    if payload.action == "toggle_auto":
+        zone.is_auto = not zone.is_auto
+    if payload.moisture_threshold is not None:
+        zone.moisture_threshold = payload.moisture_threshold
+    if payload.duration_minutes is not None:
+        zone.duration_minutes = payload.duration_minutes
+    if payload.scheduled_time is not None:
+        zone.next_scheduled = payload.scheduled_time
+    db.commit()
+    return {"message": "Zone settings updated successfully", "zone_id": zone.id, "is_auto": zone.is_auto}
+
+def _wmo_to_condition(code: int) -> tuple[str, str]:
+    """Map WMO weather code to human condition and icon name."""
+    if code == 0:
+        return ("Clear Skies", "Sun")
+    if code in (1, 2):
+        return ("Partly Sunny", "CloudSun")
+    if code == 3:
+        return ("Overcast", "Cloud")
+    if code in (45, 48):
+        return ("Fog / Mist", "Cloud")
+    if code in (51, 53, 55, 56, 57):
+        return ("Light Drizzle", "CloudRain")
+    if code in (61, 63, 65, 66, 67, 80, 81, 82):
+        return ("Rain Showers", "CloudRain")
+    if code in (95, 96, 99):
+        return ("Thunderstorm", "CloudRain")
+    return ("Partly Cloudy", "CloudSun")
+
+def _format_hhmm(iso_str: str) -> str:
+    try:
+        dt = datetime.fromisoformat(iso_str)
+        return dt.strftime("%I:%M %p")
+    except Exception:
+        return iso_str
+
+@app.get("/api/weather")
+def get_weather(
+    lat: float = Query(17.4875, description="Latitude (default: KBHP Colony, Hyderabad)"),
+    lon: float = Query(78.3953, description="Longitude (default: KBHP Colony, Hyderabad)"),
+    location_name: str = Query("KBHP Colony, Hyderabad", description="Display name for live location"),
+):
+    url = (
+        f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
+        "&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code,precipitation"
+        "&hourly=temperature_2m,precipitation_probability,precipitation,weather_code"
+        "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max,sunrise,sunset,weather_code"
+        "&timezone=auto&forecast_days=7"
+    )
+
+    try:
+        req = urllib.request.urlopen(url, timeout=6)
+        raw = json.loads(req.read().decode("utf-8"))
+
+        cur = raw.get("current", {})
+        hourly = raw.get("hourly", {})
+        daily = raw.get("daily", {})
+
+        temp = round(float(cur.get("temperature_2m", agro_simulator.ambient_temp)), 1)
+        feels_like = round(float(cur.get("apparent_temperature", temp + 1.0)), 1)
+        humidity = int(cur.get("relative_humidity_2m", agro_simulator.ambient_humidity))
+        wind_speed = round(float(cur.get("wind_speed_10m", 10.5)), 1)
+        cur_code = int(cur.get("weather_code", 1))
+        condition, _ = _wmo_to_condition(cur_code)
+
+        # Determine next-hour rain probability from hourly array
+        h_times = hourly.get("time", [])
+        h_temps = hourly.get("temperature_2m", [])
+        h_rain_probs = hourly.get("precipitation_probability", [])
+        h_precips = hourly.get("precipitation", [])
+        h_codes = hourly.get("weather_code", [])
+
+        cur_time_str = cur.get("time", "")
+        start_idx = 0
+        if cur_time_str and h_times:
+            cur_hour_prefix = cur_time_str[:13]
+            for idx, t in enumerate(h_times):
+                if t.startswith(cur_hour_prefix):
+                    start_idx = idx
+                    break
+
+        rain_prob_now = int(h_rain_probs[start_idx]) if start_idx < len(h_rain_probs) else 10
+
+        # Sync simulator ambient state with live weather
+        agro_simulator.ambient_temp = temp
+        agro_simulator.ambient_humidity = humidity
+        agro_simulator.rain_probability = rain_prob_now
+
+        forecast_24h = []
+        total_rain_24h_mm = 0.0
+        max_rain_prob_24h = 0
+        for i in range(start_idx, min(start_idx + 24, len(h_times)), 3):
+            t_label = h_times[i][11:16] if len(h_times[i]) >= 16 else h_times[i]
+            h_cond, _ = _wmo_to_condition(int(h_codes[i])) if i < len(h_codes) else ("Clear", "Sun")
+            rp = int(h_rain_probs[i]) if i < len(h_rain_probs) else 0
+            pmm = round(float(h_precips[i]), 2) if i < len(h_precips) else 0.0
+            total_rain_24h_mm += pmm * 3
+            max_rain_prob_24h = max(max_rain_prob_24h, rp)
+            forecast_24h.append({
+                "time": t_label,
+                "temp": round(float(h_temps[i]), 1),
+                "condition": h_cond,
+                "rain_prob": rp,
+                "precip_mm": pmm,
+            })
+
+        d_times = daily.get("time", [])
+        d_max = daily.get("temperature_2m_max", [])
+        d_min = daily.get("temperature_2m_min", [])
+        d_rprob = daily.get("precipitation_probability_max", [])
+        d_rsum = daily.get("precipitation_sum", [])
+        d_uv = daily.get("uv_index_max", [])
+        d_sunrise = daily.get("sunrise", [])
+        d_sunset = daily.get("sunset", [])
+        d_codes = daily.get("weather_code", [])
+
+        forecast_7d = []
+        for i in range(min(7, len(d_times))):
+            if i == 0:
+                day_label = "Today"
+            elif i == 1:
+                day_label = "Tomorrow"
+            else:
+                try:
+                    day_label = datetime.fromisoformat(d_times[i]).strftime("%a")
+                except Exception:
+                    day_label = d_times[i]
+            d_cond, d_icon = _wmo_to_condition(int(d_codes[i])) if i < len(d_codes) else ("Sunny", "Sun")
+            forecast_7d.append({
+                "day": day_label,
+                "date": d_times[i],
+                "high": round(float(d_max[i]), 1) if i < len(d_max) else temp + 2,
+                "low": round(float(d_min[i]), 1) if i < len(d_min) else temp - 8,
+                "condition": d_cond,
+                "rain_prob": int(d_rprob[i]) if i < len(d_rprob) else 0,
+                "precip_mm": round(float(d_rsum[i]), 1) if i < len(d_rsum) else 0.0,
+                "icon": d_icon,
+            })
+
+        uv_today = int(round(float(d_uv[0]))) if d_uv else 6
+        sunrise_str = _format_hhmm(d_sunrise[0]) if d_sunrise else "06:28 AM"
+        sunset_str = _format_hhmm(d_sunset[0]) if d_sunset else "17:42 PM"
+
+        # Dynamic weather prediction & agronomic advisories
+        total_rain_24h_mm = round(total_rain_24h_mm, 1)
+        alerts = []
+        if max_rain_prob_24h >= 50:
+            alerts.append({
+                "id": "W-RAIN",
+                "severity": "Advisory",
+                "title": f"Rainfall Predicted in {location_name} ({max_rain_prob_24h}% Peak Prob)",
+                "description": f"Up to {total_rain_24h_mm} mm precipitation expected over the next 24 hours. Hold automated irrigation cycles.",
+                "valid_until": "Next 24 Hours",
+            })
+        if temp >= 34.0:
+            alerts.append({
+                "id": "W-HEAT",
+                "severity": "Warning",
+                "title": f"Heat Stress Risk in {location_name}",
+                "description": f"Ambient temperature at {temp}°C may elevate canopy transpiration. Increase drip frequency.",
+                "valid_until": "Today 17:00",
+            })
+        if not alerts:
+            alerts.append({
+                "id": "W-NOM",
+                "severity": "Info",
+                "title": f"Favorable Microclimate in {location_name}",
+                "description": f"Stable conditions ({temp}°C, {humidity}% RH). Optimal photosynthetic and field-work window.",
+                "valid_until": "Next 24 Hours",
+            })
+
+        recommendations = [
+            {
+                "title": "Delay Irrigation" if max_rain_prob_24h >= 50 else "Standard Precision Drip Schedule",
+                "reason": (
+                    f"Rain probability peaks at {max_rain_prob_24h}% ({total_rain_24h_mm}mm predicted) in {location_name}."
+                    if max_rain_prob_24h >= 50
+                    else f"Low precipitation probability ({max_rain_prob_24h}%). Maintain root-zone moisture targets."
+                ),
+                "impact": "Water savings up to 320 Liters" if max_rain_prob_24h >= 50 else "Optimal root hydration",
+            },
+            {
+                "title": "Foliar Spraying Window" if wind_speed < 15.0 else "High Wind — Defer Spraying",
+                "reason": f"Current wind speed at {location_name} is {wind_speed} km/h ({'ideal < 15 km/h' if wind_speed < 15 else 'drift risk > 15 km/h'}).",
+                "impact": "Ensures 95% canopy adhesion" if wind_speed < 15.0 else "Prevents chemical drift",
+            },
+            {
+                "title": "Frost & Thermal Outlook",
+                "reason": f"7-day minimum low is {min((d['low'] for d in forecast_7d), default=15.0)}°C — zero frost threat.",
+                "impact": "No thermal protection required",
+            },
+        ]
+
+        # Evapotranspiration prediction (simple Hargreaves-inspired index)
+        et_index = round(max(1.2, (temp * 0.14) - (humidity * 0.015)), 1)
+
+        return {
+            "location": {
+                "name": location_name,
+                "lat": lat,
+                "lon": lon,
+                "timezone": raw.get("timezone", "Asia/Kolkata"),
+                "source": "LIVE Open-Meteo",
+                "updated_at": datetime.utcnow().isoformat(),
+            },
+            "current": {
+                "temp": temp,
+                "feels_like": feels_like,
+                "humidity": humidity,
+                "wind_speed": wind_speed,
+                "rain_probability": rain_prob_now,
+                "uv_index": uv_today,
+                "condition": condition,
+                "sunrise": sunrise_str,
+                "sunset": sunset_str,
+            },
+            "prediction_summary": {
+                "next_24h_rain_mm": total_rain_24h_mm,
+                "peak_rain_prob_24h": max_rain_prob_24h,
+                "evapotranspiration_mm_day": et_index,
+                "irrigation_advice": "Hold Irrigation" if max_rain_prob_24h >= 50 else "Proceed with Schedule",
+                "spray_window": "Optimal Now" if wind_speed < 15.0 and rain_prob_now < 30 else "Wait for Calm/Dry Window",
+            },
+            "forecast_24h": forecast_24h,
+            "forecast_7d": forecast_7d,
+            "alerts": alerts,
+            "recommendations": recommendations,
+        }
+    except Exception as e:
+        print(f"Live weather fetch failed, falling back to demo data: {e}")
+        return {
+            "location": {
+                "name": location_name,
+                "lat": lat,
+                "lon": lon,
+                "timezone": "Asia/Kolkata",
+                "source": "DEMO Fallback",
+                "updated_at": datetime.utcnow().isoformat(),
+            },
+            "current": {
+                "temp": agro_simulator.ambient_temp,
+                "feels_like": round(agro_simulator.ambient_temp + 1.5, 1),
+                "humidity": agro_simulator.ambient_humidity,
+                "wind_speed": 10.2,
+                "rain_probability": agro_simulator.rain_probability,
+                "uv_index": 6,
+                "condition": "Partly Sunny",
+                "sunrise": "06:28 AM",
+                "sunset": "17:42 PM",
+            },
+            "prediction_summary": {
+                "next_24h_rain_mm": 4.2,
+                "peak_rain_prob_24h": 35,
+                "evapotranspiration_mm_day": 3.4,
+                "irrigation_advice": "Proceed with Schedule",
+                "spray_window": "Optimal Now",
+            },
+            "forecast_24h": [
+                {"time": "09:00", "temp": 23.5, "condition": "Sunny", "rain_prob": 5, "precip_mm": 0.0},
+                {"time": "12:00", "temp": 27.5, "condition": "Partly Sunny", "rain_prob": 10, "precip_mm": 0.0},
+                {"time": "15:00", "temp": 28.5, "condition": "Partly Cloudy", "rain_prob": 15, "precip_mm": 0.0},
+                {"time": "18:00", "temp": 24.5, "condition": "Cloudy", "rain_prob": 25, "precip_mm": 0.2},
+                {"time": "21:00", "temp": 21.5, "condition": "Cloudy", "rain_prob": 35, "precip_mm": 0.8},
+                {"time": "00:00", "temp": 19.5, "condition": "Clear", "rain_prob": 20, "precip_mm": 0.0},
+                {"time": "03:00", "temp": 18.0, "condition": "Clear", "rain_prob": 10, "precip_mm": 0.0},
+                {"time": "06:00", "temp": 19.2, "condition": "Clear", "rain_prob": 10, "precip_mm": 0.0},
+            ],
+            "forecast_7d": [
+                {"day": "Today", "high": 29, "low": 18, "condition": "Partly Sunny", "rain_prob": 15, "precip_mm": 0.5, "icon": "Sun"},
+                {"day": "Tomorrow", "high": 27, "low": 17, "condition": "Scattered Clouds", "rain_prob": 35, "precip_mm": 2.4, "icon": "CloudSun"},
+                {"day": "Thu", "high": 28, "low": 17, "condition": "Sunny", "rain_prob": 10, "precip_mm": 0.0, "icon": "Sun"},
+                {"day": "Fri", "high": 29, "low": 18, "condition": "Sunny", "rain_prob": 5, "precip_mm": 0.0, "icon": "Sun"},
+                {"day": "Sat", "high": 28, "low": 17, "condition": "Partly Cloudy", "rain_prob": 20, "precip_mm": 0.4, "icon": "CloudSun"},
+                {"day": "Sun", "high": 26, "low": 16, "condition": "Light Showers", "rain_prob": 55, "precip_mm": 6.0, "icon": "CloudRain"},
+                {"day": "Mon", "high": 27, "low": 17, "condition": "Clear Skies", "rain_prob": 10, "precip_mm": 0.0, "icon": "Sun"},
+            ],
+            "alerts": [
+                {
+                    "id": "W-01",
+                    "severity": "Info",
+                    "title": f"Favorable Microclimate in {location_name}",
+                    "description": "Mild dry conditions expected today with optimal morning spraying window.",
+                    "valid_until": "Today 18:00",
+                }
+            ],
+            "recommendations": [
+                {
+                    "title": "Standard Precision Drip Schedule",
+                    "reason": "Low precipitation probability today in KBHP Colony.",
+                    "impact": "Optimal root hydration",
+                },
+                {
+                    "title": "Optimal Foliar Spraying Window",
+                    "reason": "Wind speeds below 12 km/h through late morning.",
+                    "impact": "Prevents pesticide drift and ensures 95% canopy adhesion",
+                },
+                {
+                    "title": "No Frost Threat",
+                    "reason": "Minimum overnight temperature remains comfortably above 16°C.",
+                    "impact": "No thermal blanket deployment needed",
+                },
+            ],
+        }
+
+@app.get("/api/insights", response_model=List[AIInsightOut])
+def list_insights(db: Session = Depends(get_db)):
+    return db.query(AIInsight).order_by(AIInsight.timestamp.desc()).all()
+
+@app.post("/api/insights/{insight_id}/apply")
+def apply_insight(insight_id: int, db: Session = Depends(get_db)):
+    insight = db.query(AIInsight).filter(AIInsight.id == insight_id).first()
+    if not insight:
+        raise HTTPException(status_code=404, detail="Insight not found")
+    insight.is_applied = True
+    # If the action was trigger irrigation, activate the zone
+    if insight.action_type == "TRIGGER_IRRIGATION":
+        try:
+            payload = json.loads(insight.action_payload)
+            zone_code = payload.get("zone_code")
+            zone = db.query(IrrigationZone).filter(IrrigationZone.code == zone_code).first()
+            if zone:
+                zone.status = "Active"
+                zone.pump_active = True
+                zone.elapsed_minutes = 0
+        except Exception:
+            pass
+    db.commit()
+    return {"message": "Insight action executed successfully", "insight_id": insight.id}
+
+@app.get("/api/alerts", response_model=List[AlertOut])
+def list_alerts(status: Optional[str] = None, severity: Optional[str] = None, db: Session = Depends(get_db)):
+    q = db.query(Alert)
+    if status and status != "All":
+        q = q.filter(Alert.status == status)
+    if severity and severity != "All":
+        q = q.filter(Alert.severity == severity)
+    return q.order_by(Alert.timestamp.desc()).all()
+
+@app.patch("/api/alerts/{alert_id}")
+def update_alert(alert_id: int, req: AlertActionReq, db: Session = Depends(get_db)):
+    alert = db.query(Alert).filter(Alert.id == alert_id).first()
+    if not alert:
+        raise HTTPException(status_code=404, detail="Alert not found")
+    now = datetime.utcnow()
+    if req.action == "acknowledge":
+        alert.status = "Acknowledged"
+        alert.acknowledged_at = now
+    elif req.action == "resolve":
+        alert.status = "Resolved"
+        alert.resolved_at = now
+    elif req.action == "snooze":
+        alert.status = "Snoozed"
+        alert.snoozed_until = now + timedelta(minutes=req.snooze_minutes or 30)
+    db.commit()
+    return {"message": f"Alert marked as {alert.status}", "alert_id": alert.id, "status": alert.status}
+
+@app.get("/api/analytics")
+def get_analytics(time_range: str = "7d", field_id: Optional[int] = None):
+    # Generates rich historical trend data
+    days = 7 if time_range == "7d" else (30 if time_range == "30d" else 1)
+    data = []
+    base_moisture = 42.0
+    base_temp = 25.0
+    base_health = 91.0
+    base_water = 1100.0
+
+    for i in range(days, 0, -1):
+        dt = datetime.utcnow() - timedelta(days=i)
+        label = dt.strftime("%b %d") if days > 1 else dt.strftime("%H:%M")
+        data.append({
+            "timestamp": label,
+            "soil_moisture": round(base_moisture + math.sin(i * 0.9) * 3.5, 1),
+            "soil_temp": round(base_temp + math.cos(i * 0.7) * 2.8, 1),
+            "crop_health": round(min(98.0, base_health + (7 - i) * 0.5), 1),
+            "water_consumption": round(base_water + (i % 3) * 120.0, 0),
+            "ndvi_vegetation": round(0.74 + (7 - i) * 0.015, 2)
+        })
+    return {"range": time_range, "trends": data}
+
+@app.get("/api/reports/export")
+def export_reports():
+    return {
+        "report_id": "REP-2026-AGRO-884",
+        "generated_at": datetime.utcnow().isoformat(),
+        "farm_name": "Verdant Crest Precision Farm",
+        "total_water_used_m3": 8.74,
+        "energy_consumption_kwh": 34.2,
+        "yield_forecast_aggregate_tons": 109.1,
+        "irrigation_efficiency_score": "94.2%",
+        "environmental_compliance": "Optimal"
+    }
+
+@app.get("/api/settings")
+def get_settings(db: Session = Depends(get_db)):
+    settings = db.query(FarmSetting).all()
+    return {s.key: s.value for s in settings}
+
+@app.put("/api/settings")
+def update_settings(payload: Dict[str, str], db: Session = Depends(get_db)):
+    for k, v in payload.items():
+        existing = db.query(FarmSetting).filter(FarmSetting.key == k).first()
+        if existing:
+            existing.value = str(v)
+        else:
+            db.add(FarmSetting(key=k, value=str(v)))
+    db.commit()
+    return {"message": "Settings updated successfully"}

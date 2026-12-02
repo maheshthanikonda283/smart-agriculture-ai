@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --forest-950: #08170f;
+    --forest-900: #0d281a;
+    --forest-800: #143e29;
+    --forest-700: #1b5338;
+    --emerald-600: #059669;
+    --emerald-500: #10b981;
+    --lime-500: #84cc16;
+    --sand-50: #fbfbfa;
+    --sand-100: #f4f5f1;
+    --sand-200: #e7ebd9;
+  }
+
+  body {
+    background-color: #f7f9f6;
+    color: #1e293b;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #edf2ea;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5c1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a382;
+}
+
+/* Pulse glow animations */
+@keyframes agro-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.8;
+  }
+}
+
+.animate-agro-pulse {
+  animation: agro-pulse 2s infinite ease-in-out;
+}
