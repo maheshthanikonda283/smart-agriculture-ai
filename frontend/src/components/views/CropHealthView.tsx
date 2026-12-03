@@ -30,9 +30,10 @@ import { api } from '../../services/api';
 
 interface CropHealthViewProps {
   fields: Field[];
+  onNavigateToTab?: (tab: string) => void;
 }
 
-export const CropHealthView: React.FC<CropHealthViewProps> = ({ fields }) => {
+export const CropHealthView: React.FC<CropHealthViewProps> = ({ fields, onNavigateToTab }) => {
   const [selectedCropField, setSelectedCropField] = useState<Field>(fields[0] || {} as Field);
   const [diagnosing, setDiagnosing] = useState(false);
   const [diagnosisResult, setDiagnosisResult] = useState<DiseaseDiagnosis | null>(null);
@@ -419,6 +420,14 @@ export const CropHealthView: React.FC<CropHealthViewProps> = ({ fields }) => {
                       <li key={idx} className="leading-relaxed">{step}</li>
                     ))}
                   </ol>
+                  {onNavigateToTab && (
+                    <button
+                      onClick={() => onNavigateToTab('pesticide-locator')}
+                      className="mt-3 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold transition cursor-pointer"
+                    >
+                      Find Nearby Pesticide Stores (KBHP Colony, Hyderabad) →
+                    </button>
+                  )}
                 </div>
               </div>
             ) : (

@@ -1,4 +1,4 @@
-import { DashboardOverviewData, Farm, Field, Sensor, IrrigationZone, Alert, AIInsight, WeatherData, DiseaseDiagnosis } from '../types';
+import { DashboardOverviewData, Farm, Field, Sensor, IrrigationZone, Alert, AIInsight, WeatherData, DiseaseDiagnosis, PesticideLocationsResponse } from '../types';
 
 const API_BASE = '/api';
 
@@ -129,6 +129,17 @@ export const api = {
     });
     const res = await fetch(`${API_BASE}/weather?${params.toString()}`);
     if (!res.ok) throw new Error('Failed to fetch weather');
+    return res.json();
+  },
+
+  async getPesticideLocations(lat: number = 17.4875, lon: number = 78.3953, locationName: string = 'KBHP Colony, Hyderabad'): Promise<PesticideLocationsResponse> {
+    const params = new URLSearchParams({
+      lat: lat.toString(),
+      lon: lon.toString(),
+      location_name: locationName,
+    });
+    const res = await fetch(`${API_BASE}/pesticide-locations?${params.toString()}`);
+    if (!res.ok) throw new Error('Failed to fetch nearby pesticide locations');
     return res.json();
   },
 

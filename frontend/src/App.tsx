@@ -6,6 +6,7 @@ import { ToastContainer, ToastMessage } from './components/common/Toast';
 import { OverviewView } from './components/views/OverviewView';
 import { LiveMonitoringView } from './components/views/LiveMonitoringView';
 import { CropHealthView } from './components/views/CropHealthView';
+import { PesticideLocationsView } from './components/views/PesticideLocationsView';
 import { SensorsView } from './components/views/SensorsView';
 import { SmartIrrigationView } from './components/views/SmartIrrigationView';
 import { WeatherView } from './components/views/WeatherView';
@@ -815,7 +816,18 @@ export const App: React.FC = () => {
           )}
 
           {currentTab === 'crop-health' && (
-            <CropHealthView fields={dashboardData.fields || []} />
+            <CropHealthView
+              fields={dashboardData.fields || []}
+              onNavigateToTab={setCurrentTab}
+            />
+          )}
+
+          {currentTab === 'pesticide-locator' && (
+            <PesticideLocationsView
+              initialLat={weatherData?.location?.lat ?? 17.4875}
+              initialLon={weatherData?.location?.lon ?? 78.3953}
+              initialLocationName={weatherData?.location?.name ?? 'KBHP Colony, Hyderabad'}
+            />
           )}
 
           {currentTab === 'sensors' && (

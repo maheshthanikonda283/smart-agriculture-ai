@@ -190,3 +190,29 @@ export interface DiseaseDiagnosis {
   treatment_steps: string[];
   prevention_guidelines: string[];
 }
+
+export interface PesticideStore {
+  id: string;
+  name: string;
+  category: string;
+  address: string;
+  distance_km: number;
+  phone: string;
+  open_hours: string;
+  in_stock: string[];
+  lat: number;
+  lon: number;
+  maps_url: string;
+  source: string;
+}
+
+export interface PesticideLocationsResponse {
+  location: {
+    name: string;
+    lat: number;
+    lon: number;
+  };
+  source: string;
+  count: number;
+  stores: PesticideStore[];
+}

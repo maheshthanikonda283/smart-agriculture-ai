@@ -15,7 +15,8 @@ import {
   ChevronRight,
   ChevronDown,
   Radio,
-  UserCheck
+  UserCheck,
+  FlaskConical
 } from 'lucide-react';
 import { Farm } from '../../types';
 
@@ -55,6 +56,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'monitoring', label: 'Live Farm Monitoring', icon: Map },
     { id: 'crop-health', label: 'Crop Health', icon: Sprout },
+    { id: 'pesticide-locator', label: 'Nearby Pesticides', icon: FlaskConical },
     { id: 'sensors', label: 'Soil & Sensors', icon: Cpu },
     { id: 'irrigation', label: 'Smart Irrigation', icon: Droplets },
     { id: 'weather', label: 'Weather Intelligence', icon: CloudSun },
