@@ -223,6 +223,25 @@ def seed_data(db):
             "harvest_date": "2027-04-18",
             "estimated_yield_tons": 16.5,
             "svg_coords": "520,360,230,130"
+        },
+        {
+            "farm_id": farm.id,
+            "name": "Peanut Plot — Kadiri Groundnut",
+            "zone_code": "ZONE-J",
+            "crop_name": "Peanut",
+            "crop_stage": "Pegging & Pod Maturation",
+            "soil_type": "Loose Sandy Loam",
+            "area_acres": 3.1,
+            "health_score": 92.5,
+            "soil_moisture": 41.5,
+            "soil_temp": 23.0,
+            "soil_ph": 6.3,
+            "ndvi": 0.80,
+            "status": "Healthy",
+            "planting_date": "2026-09-05",
+            "harvest_date": "2027-01-15",
+            "estimated_yield_tons": 7.8,
+            "svg_coords": "30,510,720,90"
         }
     ]
 

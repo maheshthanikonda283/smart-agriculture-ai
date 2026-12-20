@@ -28,6 +28,11 @@ const DISEASE_PESTICIDE_MAP = [
     dosage: '2.0 g/L foliar spray every 10 days during flowering & fruit set',
   },
   {
+    disease: 'Peanut Tikka Leaf Spot',
+    pesticides: ['Mancozeb 75% WP', 'Tebuconazole', 'Neem Oil 1500ppm'],
+    dosage: '2.0 g/L foliar spray every 12 days during pegging & pod fill',
+  },
+  {
     disease: 'Early Blight (Tomato)',
     pesticides: ['Copper Hydroxide', 'Mancozeb 75% WP', 'Bacillus subtilis'],
     dosage: '2.0 g/L foliar spray every 7-10 days',

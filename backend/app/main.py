@@ -323,6 +323,24 @@ def diagnose_crop_disease(req: DiseaseDiagnosisReq):
                 "Use certified disease-free grafted mango saplings."
             ]
         },
+        "Peanut": {
+            "disease_name": "Early & Late Tikka Leaf Spot (Cercospora arachidicola)",
+            "confidence_score": 94.2,
+            "severity": "Moderate",
+            "symptoms_detected": [
+                "Circular dark brown to black spots surrounded by yellow halos on peanut leaflets",
+                "Premature defoliation on lower canopy branches"
+            ],
+            "root_cause": "Fungal spores persisting on crop residue and spreading under warm humid nights.",
+            "treatment_steps": [
+                "Spray Mancozeb 75% WP (2.0 g/L) or Carbendazim / Tebuconazole at 12-day intervals.",
+                "Apply Neem Oil 1500ppm (3 ml/L) as a preventive organic foliar shield."
+            ],
+            "prevention_guidelines": [
+                "Rotate groundnut with cereal crops like wheat or corn.",
+                "Treat peanut seeds with Trichoderma viride prior to sowing."
+            ]
+        },
         "Tomato": {
             "disease_name": "Early Blight (Alternaria solani)",
             "confidence_score": 94.8,

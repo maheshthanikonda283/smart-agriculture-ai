@@ -53,6 +53,7 @@ export const LiveMonitoringView: React.FC<LiveMonitoringViewProps> = ({
   const getCropPhoto = (cropName: string) => {
     const name = cropName.toLowerCase();
     if (name.includes('mango')) return '/crops/mango.svg';
+    if (name.includes('peanut') || name.includes('groundnut')) return '/crops/peanut.svg';
     if (name.includes('tomato')) return '/crops/tomato.jpg';
     if (name.includes('pepper')) return '/crops/pepper.jpg';
     if (name.includes('wheat')) return '/crops/wheat.jpg';
@@ -232,13 +233,13 @@ export const LiveMonitoringView: React.FC<LiveMonitoringViewProps> = ({
               }}
               className="w-full max-w-[780px] aspect-[16/10] relative select-none"
             >
-              <svg viewBox="0 0 780 520" className="w-full h-full drop-shadow-2xl">
+              <svg viewBox="0 0 780 620" className="w-full h-full drop-shadow-2xl">
                 {/* Background Farm Boundary */}
                 <rect
                   x="10"
                   y="10"
                   width="760"
-                  height="500"
+                  height="600"
                   rx="24"
                   fill="#0e2a1b"
                   stroke="#1c5536"
@@ -588,7 +589,7 @@ export const LiveMonitoringView: React.FC<LiveMonitoringViewProps> = ({
             <p className="text-[11px] text-gray-500">Click any crop card to focus and inspect its live field telemetry</p>
           </div>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
           {fields.map((f) => {
             const isSelected = selectedField?.id === f.id;
             return (
