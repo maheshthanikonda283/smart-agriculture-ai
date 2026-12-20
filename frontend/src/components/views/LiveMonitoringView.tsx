@@ -588,7 +588,7 @@ export const LiveMonitoringView: React.FC<LiveMonitoringViewProps> = ({
             <p className="text-[11px] text-gray-500">Click any crop card to focus and inspect its live field telemetry</p>
           </div>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-3">
           {fields.map((f) => {
             const isSelected = selectedField?.id === f.id;
             return (

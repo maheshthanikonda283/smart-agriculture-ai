@@ -28,19 +28,19 @@ const DISEASE_PESTICIDE_MAP = [
     dosage: '2.0 g/L foliar spray every 10 days during flowering & fruit set',
   },
   {
-    disease: 'Mango Powdery Mildew',
-    pesticides: ['Tebuconazole', 'Propiconazole', 'Bacillus subtilis'],
-    dosage: '1.0 ml/L systemic spray at panicle emergence',
+    disease: 'Early Blight (Tomato)',
+    pesticides: ['Copper Hydroxide', 'Mancozeb 75% WP', 'Bacillus subtilis'],
+    dosage: '2.0 g/L foliar spray every 7-10 days',
   },
   {
-    disease: 'Mango Bacterial Canker',
-    pesticides: ['Copper Sulfate', 'Pseudomonas fluorescens'],
-    dosage: '2.5 g/L protective orchard canopy spray',
+    disease: 'Bacterial Leaf Spot (Pepper)',
+    pesticides: ['Copper Sulfate', 'Mancozeb', 'Pseudomonas fluorescens'],
+    dosage: '1.5 g/L early morning root-safe spray',
   },
   {
-    disease: 'Mango Hopper / Mealybug',
-    pesticides: ['Neem Oil 1500ppm', 'Imidacloprid', 'Sticky Traps'],
-    dosage: '3.0 ml/L neem + 0.5 ml/L systemic rotation',
+    disease: 'Stripe Rust (Wheat)',
+    pesticides: ['Tebuconazole', 'Propiconazole'],
+    dosage: '1.0 ml/L systemic spray at flag-leaf stage',
   },
 ];
 
