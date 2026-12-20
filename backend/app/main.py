@@ -278,13 +278,22 @@ def diagnose_crop_disease(req: DiseaseDiagnosisReq):
             ],
             "root_cause": "Fungal infection favored by high humidity (> 80%), morning dew, and warm 24-30°C temperatures.",
             "treatment_steps": [
-                "Spray Copper Hydroxide (2.0 g/L) or Carbendazim / Mancozeb 75% WP at 10-day intervals.",
+                "Spray Copper Hydroxide (2.0 g/L) or Mancozeb 75% WP at 10-day intervals.",
                 "Prune dead twigs and infected panicles to improve orchard canopy airflow.",
                 "Apply Neem Oil 1500ppm (3 ml/L) as a preventive organic bio-shield."
             ],
             "prevention_guidelines": [
                 "Maintain proper 8m x 8m orchard spacing and annual post-harvest pruning.",
                 "Avoid overhead sprinkler irrigation during panicle flowering."
+            ],
+            "recommended_pesticides": [
+                {"name": "Copper Hydroxide 77% WP", "type": "Protectant Fungicide", "dosage": "2.0 g/L water", "schedule": "Every 10 days (2 sprays)"},
+                {"name": "Mancozeb 75% WP", "type": "Contact Fungicide", "dosage": "2.5 g/L water", "schedule": "At panicle emergence & fruit set"},
+                {"name": "Neem Oil 1500ppm", "type": "Organic Bio-Pesticide", "dosage": "3.0 ml/L water", "schedule": "Early morning preventive mist"}
+            ],
+            "recommended_fertilizers": [
+                {"name": "Potassium Nitrate (13-0-45)", "npk_ratio": "13-0-45", "dosage": "10 g/L foliar or 500 g/tree", "purpose": "Strengthens fruit skin & reduces anthracnose susceptibility"},
+                {"name": "NPK 19:19:19 + Zinc/Boron", "npk_ratio": "19-19-19 + TE", "dosage": "5 g/L drip fertigation", "purpose": "Boosts panicle vigor & reduces premature fruit drop"}
             ]
         },
         "Kesar Mango": {
@@ -297,12 +306,20 @@ def diagnose_crop_disease(req: DiseaseDiagnosisReq):
             ],
             "root_cause": "Airborne conidia thriving in cool nights followed by warm dry afternoons.",
             "treatment_steps": [
-                "Apply Wettable Sulfur (2.5 g/L) or Hexaconazole / Tebuconazole foliar spray.",
+                "Apply Wettable Sulfur (2.5 g/L) or Tebuconazole foliar spray.",
                 "Repeat protective spray 15 days after panicle emergence."
             ],
             "prevention_guidelines": [
                 "Monitor orchard microclimate humidity weekly during flowering.",
                 "Remove fallen infected panicles from orchard floor."
+            ],
+            "recommended_pesticides": [
+                {"name": "Tebuconazole 25.9% EC", "type": "Systemic Fungicide", "dosage": "1.0 ml/L water", "schedule": "At 50% panicle bloom"},
+                {"name": "Wettable Sulfur 80% WP", "type": "Contact Fungicide", "dosage": "2.5 g/L water", "schedule": "15 days post-bloom"}
+            ],
+            "recommended_fertilizers": [
+                {"name": "Calcium Nitrate", "npk_ratio": "15.5-0-0 + 18.5 Ca", "dosage": "250 g/tree soil drench", "purpose": "Improves cell-wall resistance in floral panicles"},
+                {"name": "Soluble Boron + Humic Acid", "npk_ratio": "Boron 20%", "dosage": "1.5 g/L foliar", "purpose": "Enhances pollen tube growth & fruit set"}
             ]
         },
         "Alphonso Mango": {
@@ -315,12 +332,20 @@ def diagnose_crop_disease(req: DiseaseDiagnosisReq):
             ],
             "root_cause": "Bacterial spread via wind-driven rain splash and unsterilized pruning tools.",
             "treatment_steps": [
-                "Spray Copper Oxychloride / Copper Sulfate (2.5 g/L) along with Streptocycline.",
+                "Spray Copper Sulfate (2.5 g/L) along with Streptocycline.",
                 "Sanitize secateurs with 70% alcohol between trees."
             ],
             "prevention_guidelines": [
                 "Install windbreaks around exposed orchard perimeters.",
                 "Use certified disease-free grafted mango saplings."
+            ],
+            "recommended_pesticides": [
+                {"name": "Copper Sulfate / Oxychloride", "type": "Bactericide & Fungicide", "dosage": "2.5 g/L water", "schedule": "Every 12 days after rain"},
+                {"name": "Pseudomonas fluorescens", "type": "Bio-Control Agent", "dosage": "5.0 g/L water", "schedule": "Root & lower canopy drench"}
+            ],
+            "recommended_fertilizers": [
+                {"name": "Sulphate of Potash (0-0-50)", "npk_ratio": "0-0-50", "dosage": "400 g/tree", "purpose": "Hardens vegetative shoots against bacterial entry"},
+                {"name": "Micronutrient Chelated Mix", "npk_ratio": "Zn/Fe/Mn/Cu", "dosage": "2.0 g/L foliar", "purpose": "Restores chlorophyll synthesis in spotted leaves"}
             ]
         },
         "Peanut": {
@@ -333,12 +358,21 @@ def diagnose_crop_disease(req: DiseaseDiagnosisReq):
             ],
             "root_cause": "Fungal spores persisting on crop residue and spreading under warm humid nights.",
             "treatment_steps": [
-                "Spray Mancozeb 75% WP (2.0 g/L) or Carbendazim / Tebuconazole at 12-day intervals.",
+                "Spray Mancozeb 75% WP (2.0 g/L) or Tebuconazole at 12-day intervals.",
                 "Apply Neem Oil 1500ppm (3 ml/L) as a preventive organic foliar shield."
             ],
             "prevention_guidelines": [
                 "Rotate groundnut with cereal crops like wheat or corn.",
                 "Treat peanut seeds with Trichoderma viride prior to sowing."
+            ],
+            "recommended_pesticides": [
+                {"name": "Mancozeb 75% WP", "type": "Contact Fungicide", "dosage": "2.0 g/L water", "schedule": "At 35 & 50 days after sowing"},
+                {"name": "Tebuconazole 25.9% EC", "type": "Systemic Fungicide", "dosage": "1.0 ml/L water", "schedule": "If >10% foliage shows spots"},
+                {"name": "Neem Oil 1500ppm", "type": "Botanical Insecticide", "dosage": "3.0 ml/L water", "schedule": "Controls leaf miner & aphids"}
+            ],
+            "recommended_fertilizers": [
+                {"name": "Gypsum (Calcium Sulfate)", "npk_ratio": "22% Ca + 18% S", "dosage": "200 kg/acre band placement", "purpose": "Essential during pegging for plump, disease-free peanut pods"},
+                {"name": "DAP + Potash (18-46-0 / MOP)", "npk_ratio": "20-40-40 kg/ha", "dosage": "Basal & pegging top-dress", "purpose": "Accelerates root nodulation & pod filling"}
             ]
         },
         "Tomato": {
@@ -352,13 +386,22 @@ def diagnose_crop_disease(req: DiseaseDiagnosisReq):
             ],
             "root_cause": "Fungal pathogen aggravated by warm temperatures (24-28°C) and extended leaf wetness.",
             "treatment_steps": [
-                "Apply organic copper fungicide (e.g. Copper Hydroxide) or Bacillus subtilis bio-fungicide.",
+                "Apply organic copper fungicide (Copper Hydroxide) or Bacillus subtilis bio-fungicide.",
                 "Prune infected bottom leaves 30cm off the soil line to enhance airflow.",
                 "Adjust drip irrigation timing to early morning to minimize foliar condensation."
             ],
             "prevention_guidelines": [
                 "Maintain 3-year crop rotation away from Solanaceae family.",
                 "Sterilize pruning shears between rows with 70% isopropyl alcohol."
+            ],
+            "recommended_pesticides": [
+                {"name": "Copper Hydroxide 77% WP", "type": "Organic Fungicide", "dosage": "2.0 g/L water", "schedule": "Every 7-10 days"},
+                {"name": "Bacillus subtilis Bio-Fungicide", "type": "Biological Control", "dosage": "5.0 ml/L water", "schedule": "Weekly drip/foliar rotation"},
+                {"name": "Mancozeb 75% WP", "type": "Broad-Spectrum Fungicide", "dosage": "2.0 g/L water", "schedule": "Alternate with Copper"}
+            ],
+            "recommended_fertilizers": [
+                {"name": "Calcium Nitrate (15.5-0-0 + Ca)", "npk_ratio": "15.5-0-0 + 18.5 Ca", "dosage": "4 g/L drip fertigation", "purpose": "Prevents blossom-end rot & strengthens stem immunity"},
+                {"name": "NPK 19:19:19 Water Soluble", "npk_ratio": "19-19-19", "dosage": "5 g/L weekly", "purpose": "Supports rapid new healthy foliage after pruning"}
             ]
         },
         "Bell Pepper": {
@@ -378,6 +421,14 @@ def diagnose_crop_disease(req: DiseaseDiagnosisReq):
             "prevention_guidelines": [
                 "Utilize certified disease-free pepper seed stocks.",
                 "Avoid working in field rows when foliage is wet."
+            ],
+            "recommended_pesticides": [
+                {"name": "Copper Sulfate + Mancozeb", "type": "Bactericide / Fungicide", "dosage": "2.0 g/L water", "schedule": "Every 7 days in morning"},
+                {"name": "Pseudomonas fluorescens", "type": "Bio-Bactericide", "dosage": "5.0 g/L water", "schedule": "Drip root-zone application"}
+            ],
+            "recommended_fertilizers": [
+                {"name": "Potassium Nitrate (13-0-45)", "npk_ratio": "13-0-45", "dosage": "3 g/L drip fertigation", "purpose": "Boosts fruit wall thickness & stress tolerance"},
+                {"name": "Magnesium Sulfate (Epsom Salt)", "npk_ratio": "9.6% Mg + 12% S", "dosage": "2 g/L foliar", "purpose": "Prevents interveinal chlorosis during recovery"}
             ]
         },
         "Wheat": {
@@ -396,6 +447,118 @@ def diagnose_crop_disease(req: DiseaseDiagnosisReq):
             "prevention_guidelines": [
                 "Plant rust-resistant winter cultivars next cycle.",
                 "Schedule nitrogen top-dressing according to soil test recommendations."
+            ],
+            "recommended_pesticides": [
+                {"name": "Propiconazole 25% EC", "type": "Systemic Triazole Fungicide", "dosage": "1.0 ml/L water", "schedule": "Immediate flag-leaf spray"},
+                {"name": "Tebuconazole 25.9% EC", "type": "Curative Fungicide", "dosage": "1.0 ml/L water", "schedule": "Repeat after 14 days if needed"}
+            ],
+            "recommended_fertilizers": [
+                {"name": "Urea (46-0-0) Split Top-Dress", "npk_ratio": "46-0-0", "dosage": "25 kg/acre", "purpose": "Restores flag-leaf photosynthesis without excess lushness"},
+                {"name": "Zinc Sulfate + Potash", "npk_ratio": "0-0-60 + Zn 33%", "dosage": "10 kg/acre", "purpose": "Improves grain filling & rust resistance"}
+            ]
+        },
+        "Corn": {
+            "disease_name": "Northern Corn Leaf Blight (Exserohilum turcicum)",
+            "confidence_score": 92.6,
+            "severity": "Moderate",
+            "symptoms_detected": [
+                "Long cigar-shaped gray-green to tan lesions on lower corn leaves",
+                "Reduced photosynthetic area near ear-leaf node"
+            ],
+            "root_cause": "Fungal spores splashing from residue during warm, humid weather.",
+            "treatment_steps": [
+                "Apply Mancozeb 75% WP or Propiconazole prior to tasseling.",
+                "Remove severely blighted lower leaves near soil surface."
+            ],
+            "prevention_guidelines": [
+                "Select resistant sweet corn hybrids.",
+                "Deep-plow infected crop stubble post-harvest."
+            ],
+            "recommended_pesticides": [
+                {"name": "Propiconazole 25% EC", "type": "Systemic Fungicide", "dosage": "1.0 ml/L water", "schedule": "At silking/tasseling stage"},
+                {"name": "Mancozeb 75% WP", "type": "Protectant Fungicide", "dosage": "2.5 g/L water", "schedule": "10-day protective interval"}
+            ],
+            "recommended_fertilizers": [
+                {"name": "Urea + DAP Side-Dress", "npk_ratio": "32-16-0", "dosage": "35 kg/acre", "purpose": "Supports vigorous cob development & stalk strength"},
+                {"name": "Zinc Sulfate (21% Zn)", "npk_ratio": "21% Zn + 10% S", "dosage": "5 kg/acre", "purpose": "Prevents white-bud zinc deficiency in maize"}
+            ]
+        },
+        "Strawberry": {
+            "disease_name": "Gray Mold / Botrytis Fruit Rot (Botrytis cinerea)",
+            "confidence_score": 93.4,
+            "severity": "Moderate",
+            "symptoms_detected": [
+                "Velvety gray fungal spore mass on ripening berries",
+                "Brown water-soaked necrosis on petals and calyx"
+            ],
+            "root_cause": "High canopy humidity and dew trapped under dense foliage.",
+            "treatment_steps": [
+                "Apply Bacillus subtilis bio-fungicide or Captan/Copper spray before fruiting.",
+                "Harvest and discard infected berries immediately."
+            ],
+            "prevention_guidelines": [
+                "Use clean straw/plastic mulch to keep berries off damp soil.",
+                "Irrigate strictly via sub-surface drip."
+            ],
+            "recommended_pesticides": [
+                {"name": "Bacillus subtilis Bio-Fungicide", "type": "Organic Bio-Control", "dosage": "5.0 ml/L water", "schedule": "Every 7 days during bloom"},
+                {"name": "Copper Hydroxide 77% WP", "type": "Protectant Fungicide", "dosage": "1.5 g/L water", "schedule": "Pre-ripening preventive spray"}
+            ],
+            "recommended_fertilizers": [
+                {"name": "Calcium Nitrate + Boron", "npk_ratio": "15.5-0-0 + 18.5 Ca", "dosage": "3 g/L drip", "purpose": "Firms strawberry fruit skin to resist Botrytis rot"},
+                {"name": "Potassium Sulfate (0-0-50)", "npk_ratio": "0-0-50", "dosage": "3 g/L drip", "purpose": "Improves brix sweetness & shelf life"}
+            ]
+        },
+        "Soybean": {
+            "disease_name": "Asian Soybean Rust (Phakopsora pachyrhizi)",
+            "confidence_score": 91.5,
+            "severity": "High",
+            "symptoms_detected": [
+                "Small tan-to-reddish-brown pustules on underside of trifoliate leaves",
+                "Early yellowing and pod-fill reduction"
+            ],
+            "root_cause": "Wind-borne urediniospores favored by prolonged leaf wetness.",
+            "treatment_steps": [
+                "Spray Tebuconazole or Azoxystrobin at R1-R3 pod development stage.",
+                "Scout lower canopy leaves every 5 days."
+            ],
+            "prevention_guidelines": [
+                "Avoid late-season dense planting.",
+                "Maintain balanced potassium & phosphorus nutrition."
+            ],
+            "recommended_pesticides": [
+                {"name": "Tebuconazole 25.9% EC", "type": "Systemic Fungicide", "dosage": "1.0 ml/L water", "schedule": "At R2-R3 pod initiation"},
+                {"name": "Mancozeb 75% WP", "type": "Protectant Fungicide", "dosage": "2.0 g/L water", "schedule": "Tank-mix resistance guard"}
+            ],
+            "recommended_fertilizers": [
+                {"name": "Single Super Phosphate + Potash", "npk_ratio": "0-16-20 + 11% S", "dosage": "30 kg/acre", "purpose": "Supports Rhizobium nitrogen fixation & pod fill"},
+                {"name": "NPK 19:19:19 Foliar Booster", "npk_ratio": "19-19-19", "dosage": "5 g/L foliar", "purpose": "Compensates for leaf rust stress"}
+            ]
+        },
+        "Wine Grape": {
+            "disease_name": "Grape Downy Mildew (Plasmopara viticola)",
+            "confidence_score": 94.0,
+            "severity": "Moderate",
+            "symptoms_detected": [
+                "Yellow 'oil-spot' lesions on upper grape leaf surface",
+                "White downy sporulation on underside of leaves"
+            ],
+            "root_cause": "Oomycete pathogen activated by warm humid nights and rain splash.",
+            "treatment_steps": [
+                "Apply Copper Hydroxide or Bordeaux mixture (1%) immediately.",
+                "Leaf-pull around fruit zone to increase sunlight & air circulation."
+            ],
+            "prevention_guidelines": [
+                "Prune excess suckers and maintain open VSP trellis.",
+                "Apply preventive copper spray before monsoon/rain events."
+            ],
+            "recommended_pesticides": [
+                {"name": "Copper Hydroxide 77% WP", "type": "Protectant Fungicide", "dosage": "2.0 g/L water", "schedule": "Every 10 days in humid weather"},
+                {"name": "Mancozeb 75% WP", "type": "Contact Fungicide", "dosage": "2.0 g/L water", "schedule": "Pre-veraison canopy protection"}
+            ],
+            "recommended_fertilizers": [
+                {"name": "Potassium Nitrate (13-0-45)", "npk_ratio": "13-0-45", "dosage": "4 g/L drip", "purpose": "Enhances berry sugar accumulation & skin resilience"},
+                {"name": "Magnesium + Boron Foliar", "npk_ratio": "Mg 9.6% + B 20%", "dosage": "2 g/L foliar", "purpose": "Prevents rachis necrosis & leaf reddening"}
             ]
         }
     }
@@ -410,7 +573,9 @@ def diagnose_crop_disease(req: DiseaseDiagnosisReq):
         symptoms_detected=result["symptoms_detected"],
         root_cause=result["root_cause"],
         treatment_steps=result["treatment_steps"],
-        prevention_guidelines=result["prevention_guidelines"]
+        prevention_guidelines=result["prevention_guidelines"],
+        recommended_pesticides=result.get("recommended_pesticides", []),
+        recommended_fertilizers=result.get("recommended_fertilizers", [])
     )
 
 @app.get("/api/irrigation/zones", response_model=List[IrrigationZoneOut])

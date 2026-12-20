@@ -37,7 +37,7 @@ export const CropHealthView: React.FC<CropHealthViewProps> = ({ fields, onNaviga
   const [selectedCropField, setSelectedCropField] = useState<Field>(fields[0] || {} as Field);
   const [diagnosing, setDiagnosing] = useState(false);
   const [diagnosisResult, setDiagnosisResult] = useState<DiseaseDiagnosis | null>(null);
-  const [sampleCrop, setSampleCrop] = useState<'Mango' | 'Peanut' | 'Tomato' | 'Bell Pepper' | 'Wheat'>('Mango');
+  const [sampleCrop, setSampleCrop] = useState<'Mango' | 'Peanut' | 'Tomato' | 'Bell Pepper' | 'Wheat' | 'Corn' | 'Strawberry' | 'Soybean' | 'Wine Grape'>('Mango');
 
   // Chart data for health trends
   const healthTrendData = [
@@ -302,8 +302,8 @@ export const CropHealthView: React.FC<CropHealthViewProps> = ({ fields, onNaviga
               <label className="text-xs font-bold text-gray-700 block mb-2">
                 1. Select Diseased Leaf Sample or Upload Image:
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                {(['Mango', 'Peanut', 'Tomato', 'Bell Pepper', 'Wheat'] as const).map((crop) => (
+              <div className="grid grid-cols-3 gap-2">
+                {(['Mango', 'Peanut', 'Tomato', 'Bell Pepper', 'Wheat', 'Corn', 'Strawberry', 'Soybean', 'Wine Grape'] as const).map((crop) => (
                   <button
                     key={crop}
                     onClick={() => {
@@ -411,6 +411,45 @@ export const CropHealthView: React.FC<CropHealthViewProps> = ({ fields, onNaviga
                   <span className="text-[10px] font-bold text-amber-900 uppercase">Etiology & Root Cause:</span>
                   <p className="text-[11px] text-amber-900 mt-0.5 leading-relaxed">{diagnosisResult.root_cause}</p>
                 </div>
+
+                {/* Disease-Specific Pesticides & Fertilizers */}
+                {(diagnosisResult.recommended_pesticides?.length || diagnosisResult.recommended_fertilizers?.length) ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {diagnosisResult.recommended_pesticides && diagnosisResult.recommended_pesticides.length > 0 && (
+                      <div className="p-3 rounded-xl bg-rose-50/60 border border-rose-200/80 space-y-2">
+                        <h5 className="text-xs font-bold text-rose-900">Recommended Pesticides</h5>
+                        <div className="space-y-1.5">
+                          {diagnosisResult.recommended_pesticides.map((p, idx) => (
+                            <div key={idx} className="p-2 rounded-lg bg-white border border-rose-100 text-[11px]">
+                              <div className="flex items-center justify-between gap-1">
+                                <span className="font-bold text-gray-900">{p.name}</span>
+                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">{p.type}</span>
+                              </div>
+                              <p className="text-gray-600 mt-0.5">Dosage: <strong>{p.dosage}</strong> • {p.schedule}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {diagnosisResult.recommended_fertilizers && diagnosisResult.recommended_fertilizers.length > 0 && (
+                      <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/80 space-y-2">
+                        <h5 className="text-xs font-bold text-emerald-900">Recommended Fertilizers</h5>
+                        <div className="space-y-1.5">
+                          {diagnosisResult.recommended_fertilizers.map((f, idx) => (
+                            <div key={idx} className="p-2 rounded-lg bg-white border border-emerald-100 text-[11px]">
+                              <div className="flex items-center justify-between gap-1">
+                                <span className="font-bold text-gray-900">{f.name}</span>
+                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">{f.npk_ratio}</span>
+                              </div>
+                              <p className="text-gray-600 mt-0.5">Dosage: <strong>{f.dosage}</strong> — {f.purpose}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : null}
 
                 {/* Treatment steps */}
                 <div className="p-3 rounded-xl bg-white border border-gray-200/80">

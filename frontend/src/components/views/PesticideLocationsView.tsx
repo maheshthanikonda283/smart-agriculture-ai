@@ -25,27 +25,56 @@ const DISEASE_PESTICIDE_MAP = [
   {
     disease: 'Mango Anthracnose',
     pesticides: ['Copper Hydroxide', 'Mancozeb 75% WP', 'Neem Oil 1500ppm'],
-    dosage: '2.0 g/L foliar spray every 10 days during flowering & fruit set',
+    fertilizers: ['Potassium Nitrate (13-0-45)', 'NPK 19:19:19 + Zn/B'],
+    dosage: '2.0 g/L Copper + 10 g/L Potassium Nitrate foliar spray',
   },
   {
     disease: 'Peanut Tikka Leaf Spot',
     pesticides: ['Mancozeb 75% WP', 'Tebuconazole', 'Neem Oil 1500ppm'],
-    dosage: '2.0 g/L foliar spray every 12 days during pegging & pod fill',
+    fertilizers: ['Gypsum (Calcium Sulfate)', 'DAP + MOP (20-40-40)'],
+    dosage: '2.0 g/L Mancozeb + 200 kg/acre Gypsum at pegging',
   },
   {
     disease: 'Early Blight (Tomato)',
     pesticides: ['Copper Hydroxide', 'Mancozeb 75% WP', 'Bacillus subtilis'],
-    dosage: '2.0 g/L foliar spray every 7-10 days',
+    fertilizers: ['Calcium Nitrate (15.5-0-0)', 'NPK 19:19:19'],
+    dosage: '2.0 g/L Copper + 4 g/L Calcium Nitrate drip fertigation',
   },
   {
     disease: 'Bacterial Leaf Spot (Pepper)',
     pesticides: ['Copper Sulfate', 'Mancozeb', 'Pseudomonas fluorescens'],
-    dosage: '1.5 g/L early morning root-safe spray',
+    fertilizers: ['Potassium Nitrate (13-0-45)', 'Magnesium Sulfate'],
+    dosage: '2.0 g/L Copper-Mancozeb + 3 g/L Potassium Nitrate',
   },
   {
     disease: 'Stripe Rust (Wheat)',
     pesticides: ['Tebuconazole', 'Propiconazole'],
-    dosage: '1.0 ml/L systemic spray at flag-leaf stage',
+    fertilizers: ['Urea (46-0-0)', 'Zinc Sulfate + Potash'],
+    dosage: '1.0 ml/L Propiconazole + 25 kg/acre Urea split top-dress',
+  },
+  {
+    disease: 'Corn Leaf Blight',
+    pesticides: ['Propiconazole', 'Mancozeb 75% WP'],
+    fertilizers: ['Urea + DAP (32-16-0)', 'Zinc Sulfate (21% Zn)'],
+    dosage: '1.0 ml/L Propiconazole + 35 kg/acre side-dress',
+  },
+  {
+    disease: 'Strawberry Gray Mold',
+    pesticides: ['Bacillus subtilis', 'Copper Hydroxide'],
+    fertilizers: ['Calcium Nitrate + Boron', 'Potassium Sulfate (0-0-50)'],
+    dosage: '5.0 ml/L Bacillus subtilis + 3 g/L Calcium Nitrate drip',
+  },
+  {
+    disease: 'Soybean Rust',
+    pesticides: ['Tebuconazole', 'Mancozeb 75% WP'],
+    fertilizers: ['SSP + Potash (0-16-20)', 'NPK 19:19:19'],
+    dosage: '1.0 ml/L Tebuconazole + 30 kg/acre SSP/Potash',
+  },
+  {
+    disease: 'Grape Downy Mildew',
+    pesticides: ['Copper Hydroxide', 'Mancozeb 75% WP'],
+    fertilizers: ['Potassium Nitrate (13-0-45)', 'Magnesium + Boron'],
+    dosage: '2.0 g/L Copper Hydroxide + 4 g/L Potassium Nitrate',
   },
 ];
 
@@ -283,14 +312,20 @@ export const PesticideLocationsView: React.FC<PesticideLocationsViewProps> = ({
         </div>
 
         {activeDiseaseSpec && (
-          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span className="font-bold text-amber-900">Recommended Pesticides for {activeDiseaseSpec.disease}: </span>
-              <span className="text-amber-800 font-semibold">{activeDiseaseSpec.pesticides.join(', ')}</span>
+          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="font-bold text-amber-900">Pesticides for {activeDiseaseSpec.disease}: </span>
+                <span className="text-amber-800 font-semibold">{activeDiseaseSpec.pesticides.join(', ')}</span>
+              </div>
+              <span className="text-[11px] font-bold text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-full">
+                Protocol: {activeDiseaseSpec.dosage}
+              </span>
             </div>
-            <span className="text-[11px] font-bold text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-full">
-              Dosage: {activeDiseaseSpec.dosage}
-            </span>
+            <div>
+              <span className="font-bold text-emerald-900">Recommended Fertilizers: </span>
+              <span className="text-emerald-800 font-semibold">{activeDiseaseSpec.fertilizers.join(', ')}</span>
+            </div>
           </div>
         )}
       </div>

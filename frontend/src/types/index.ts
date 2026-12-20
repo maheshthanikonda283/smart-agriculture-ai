@@ -189,6 +189,18 @@ export interface DiseaseDiagnosis {
   root_cause: string;
   treatment_steps: string[];
   prevention_guidelines: string[];
+  recommended_pesticides?: Array<{
+    name: string;
+    type: string;
+    dosage: string;
+    schedule: string;
+  }>;
+  recommended_fertilizers?: Array<{
+    name: string;
+    npk_ratio: string;
+    dosage: string;
+    purpose: string;
+  }>;
 }
 
 export interface PesticideStore {

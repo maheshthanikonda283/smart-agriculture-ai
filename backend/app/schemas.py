@@ -195,3 +195,5 @@ class DiseaseDiagnosisOut(BaseModel):
     root_cause: str
     treatment_steps: List[str]
     prevention_guidelines: List[str]
+    recommended_pesticides: List[Dict[str, str]] = []
+    recommended_fertilizers: List[Dict[str, str]] = []
