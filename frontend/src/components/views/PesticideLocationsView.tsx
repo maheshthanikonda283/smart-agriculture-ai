@@ -23,22 +23,22 @@ interface PesticideLocationsViewProps {
 
 const DISEASE_PESTICIDE_MAP = [
   {
-    disease: 'Early Blight (Tomato)',
-    pesticides: ['Copper Hydroxide', 'Mancozeb 75% WP', 'Bacillus subtilis'],
-    dosage: '2.0 g/L foliar spray every 7-10 days',
+    disease: 'Mango Anthracnose',
+    pesticides: ['Copper Hydroxide', 'Mancozeb 75% WP', 'Neem Oil 1500ppm'],
+    dosage: '2.0 g/L foliar spray every 10 days during flowering & fruit set',
   },
   {
-    disease: 'Bacterial Leaf Spot (Pepper)',
-    pesticides: ['Copper Sulfate', 'Mancozeb', 'Pseudomonas fluorescens'],
-    dosage: '1.5 g/L early morning root-safe spray',
+    disease: 'Mango Powdery Mildew',
+    pesticides: ['Tebuconazole', 'Propiconazole', 'Bacillus subtilis'],
+    dosage: '1.0 ml/L systemic spray at panicle emergence',
   },
   {
-    disease: 'Stripe Rust (Wheat)',
-    pesticides: ['Tebuconazole', 'Propiconazole'],
-    dosage: '1.0 ml/L systemic spray at flag-leaf stage',
+    disease: 'Mango Bacterial Canker',
+    pesticides: ['Copper Sulfate', 'Pseudomonas fluorescens'],
+    dosage: '2.5 g/L protective orchard canopy spray',
   },
   {
-    disease: 'Aphids / Whiteflies / Thrips',
+    disease: 'Mango Hopper / Mealybug',
     pesticides: ['Neem Oil 1500ppm', 'Imidacloprid', 'Sticky Traps'],
     dosage: '3.0 ml/L neem + 0.5 ml/L systemic rotation',
   },

@@ -265,8 +265,64 @@ def get_crop_health_summary(db: Session = Depends(get_db)):
 @app.post("/api/crop-health/diagnose", response_model=DiseaseDiagnosisOut)
 def diagnose_crop_disease(req: DiseaseDiagnosisReq):
     # Simulated Agronomic AI Vision Diagnostic Model
-    crop = req.crop_name or "Tomato"
+    crop = req.crop_name or "Mango"
     diagnoses = {
+        "Mango": {
+            "disease_name": "Mango Anthracnose (Colletotrichum gloeosporioides)",
+            "confidence_score": 95.4,
+            "severity": "Moderate",
+            "symptoms_detected": [
+                "Dark brown to black irregular necrotic spots on young mango leaves and panicles",
+                "Blossom blight and premature fruit drop near tip",
+                "Sunken dark tear-stain lesions on developing mango skin"
+            ],
+            "root_cause": "Fungal infection favored by high humidity (> 80%), morning dew, and warm 24-30°C temperatures.",
+            "treatment_steps": [
+                "Spray Copper Hydroxide (2.0 g/L) or Carbendazim / Mancozeb 75% WP at 10-day intervals.",
+                "Prune dead twigs and infected panicles to improve orchard canopy airflow.",
+                "Apply Neem Oil 1500ppm (3 ml/L) as a preventive organic bio-shield."
+            ],
+            "prevention_guidelines": [
+                "Maintain proper 8m x 8m orchard spacing and annual post-harvest pruning.",
+                "Avoid overhead sprinkler irrigation during panicle flowering."
+            ]
+        },
+        "Kesar Mango": {
+            "disease_name": "Mango Powdery Mildew (Oidium mangiferae)",
+            "confidence_score": 93.8,
+            "severity": "Moderate",
+            "symptoms_detected": [
+                "White powdery fungal coating on mango inflorescence and tender leaves",
+                "Curling and browning of floral buds before fruit set"
+            ],
+            "root_cause": "Airborne conidia thriving in cool nights followed by warm dry afternoons.",
+            "treatment_steps": [
+                "Apply Wettable Sulfur (2.5 g/L) or Hexaconazole / Tebuconazole foliar spray.",
+                "Repeat protective spray 15 days after panicle emergence."
+            ],
+            "prevention_guidelines": [
+                "Monitor orchard microclimate humidity weekly during flowering.",
+                "Remove fallen infected panicles from orchard floor."
+            ]
+        },
+        "Alphonso Mango": {
+            "disease_name": "Mango Bacterial Canker (Xanthomonas citri pv. mangiferaeindicae)",
+            "confidence_score": 91.9,
+            "severity": "Low-Moderate",
+            "symptoms_detected": [
+                "Water-soaked angular leaf spots turning dark brown with yellow halos",
+                "Gummy exudate on young stem lesions"
+            ],
+            "root_cause": "Bacterial spread via wind-driven rain splash and unsterilized pruning tools.",
+            "treatment_steps": [
+                "Spray Copper Oxychloride / Copper Sulfate (2.5 g/L) along with Streptocycline.",
+                "Sanitize secateurs with 70% alcohol between trees."
+            ],
+            "prevention_guidelines": [
+                "Install windbreaks around exposed orchard perimeters.",
+                "Use certified disease-free grafted mango saplings."
+            ]
+        },
         "Tomato": {
             "disease_name": "Early Blight (Alternaria solani)",
             "confidence_score": 94.8,
@@ -326,7 +382,7 @@ def diagnose_crop_disease(req: DiseaseDiagnosisReq):
         }
     }
 
-    result = diagnoses.get(crop, diagnoses["Tomato"])
+    result = diagnoses.get(crop, diagnoses["Mango"])
     return DiseaseDiagnosisOut(
         is_demo=True,
         crop=crop,

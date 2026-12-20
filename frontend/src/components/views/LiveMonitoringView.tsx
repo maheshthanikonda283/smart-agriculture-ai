@@ -52,6 +52,7 @@ export const LiveMonitoringView: React.FC<LiveMonitoringViewProps> = ({
 
   const getCropPhoto = (cropName: string) => {
     const name = cropName.toLowerCase();
+    if (name.includes('mango')) return '/crops/mango.svg';
     if (name.includes('tomato')) return '/crops/tomato.jpg';
     if (name.includes('pepper')) return '/crops/pepper.jpg';
     if (name.includes('wheat')) return '/crops/wheat.jpg';
@@ -59,7 +60,7 @@ export const LiveMonitoringView: React.FC<LiveMonitoringViewProps> = ({
     if (name.includes('strawberr') || name.includes('berry')) return '/crops/strawberry.jpg';
     if (name.includes('soy')) return '/crops/soybean.jpg';
     if (name.includes('grape') || name.includes('vine')) return '/crops/grape.svg';
-    return '/crops/tomato.jpg';
+    return '/crops/mango.svg';
   };
 
   // Determine field color based on layer

@@ -37,7 +37,7 @@ export const CropHealthView: React.FC<CropHealthViewProps> = ({ fields, onNaviga
   const [selectedCropField, setSelectedCropField] = useState<Field>(fields[0] || {} as Field);
   const [diagnosing, setDiagnosing] = useState(false);
   const [diagnosisResult, setDiagnosisResult] = useState<DiseaseDiagnosis | null>(null);
-  const [sampleCrop, setSampleCrop] = useState<'Tomato' | 'Bell Pepper' | 'Wheat'>('Tomato');
+  const [sampleCrop, setSampleCrop] = useState<'Mango' | 'Kesar Mango' | 'Alphonso Mango'>('Mango');
 
   // Chart data for health trends
   const healthTrendData = [
@@ -303,7 +303,7 @@ export const CropHealthView: React.FC<CropHealthViewProps> = ({ fields, onNaviga
                 1. Select Diseased Leaf Sample or Upload Image:
               </label>
               <div className="grid grid-cols-3 gap-2">
-                {(['Tomato', 'Bell Pepper', 'Wheat'] as const).map((crop) => (
+                {(['Mango', 'Kesar Mango', 'Alphonso Mango'] as const).map((crop) => (
                   <button
                     key={crop}
                     onClick={() => {
